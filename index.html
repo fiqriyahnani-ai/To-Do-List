@@ -4,8 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To Do List - Pengelola Tugas</title>
-
+    <title>TaskFlow - Pengelola Tugas</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 </head>
@@ -13,9 +12,9 @@
 
 <div class="dashboard">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
         <div class="logo">
+            <div class="logo-icon">✓</div>
             <div>
                 <h2>TaskFlow</h2>
                 <span>Pengelola Tugas</span>
@@ -24,18 +23,18 @@
 
         <div class="menu-title">MENU UTAMA</div>
 
-        <nav>
+        <nav id="mainNav">
             <a href="#" class="menu active" data-filter="semua">
-                <span>▦</span> Semua Tugas
+                <span>▦</span><span class="menu-text">Semua Tugas</span>
             </a>
             <a href="#" class="menu" data-filter="hari-ini">
-                <span>☀</span> Tugas Hari Ini
+                <span>☀</span><span class="menu-text">Tugas Hari Ini</span>
             </a>
             <a href="#" class="menu" data-filter="akan-datang">
-                <span>▣</span> Akan Datang
+                <span>▣</span><span class="menu-text">Akan Datang</span>
             </a>
             <a href="#" class="menu" data-filter="selesai">
-                <span>✓</span> Tugas Selesai
+                <span>✓</span><span class="menu-text">Tugas Selesai</span>
             </a>
         </nav>
 
@@ -45,6 +44,7 @@
                 <p>"Sedikit demi sedikit, lama-lama menjadi bukit."</p>
                 <small>Tetap semangat hari ini!</small>
             </div>
+
             <div class="profile">
                 <div class="avatar">T</div>
                 <div>
@@ -55,22 +55,19 @@
         </div>
     </aside>
 
-    <!-- KONTEN UTAMA -->
     <main class="main-content">
 
         <header class="topbar">
             <div>
                 <span class="date-label" id="currentDate"></span>
-                <h1>Kelola Tugasmu <span>✨</span></h1>
+                <h1>Kelola Tugasmu <span>✦</span></h1>
                 <p>Atur kegiatanmu dan selesaikan satu per satu.</p>
             </div>
-
-            <button class="add-button" id="openModal">
+            <button class="add-button" id="openModal" type="button">
                 + Tambah Tugas
             </button>
         </header>
 
-        <!-- SAPAAN -->
         <section class="welcome-card">
             <div>
                 <span class="welcome-tag">HARI YANG PRODUKTIF</span>
@@ -80,7 +77,6 @@
             <div class="welcome-decoration">✦</div>
         </section>
 
-        <!-- STATISTIK -->
         <section class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon purple">▦</div>
@@ -111,12 +107,11 @@
             </div>
         </section>
 
-        <!-- PROGRES -->
         <section class="progress-card">
             <div class="section-heading">
                 <div>
                     <h3>Progres Pekerjaan</h3>
-                    <p>Pantau perkembangan tugasmu hari ini.</p>
+                    <p>Pantau perkembangan tugasmu.</p>
                 </div>
                 <strong id="progressPercent">0%</strong>
             </div>
@@ -124,17 +119,17 @@
             <div class="progress-track">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
+
             <div class="progress-footer">
                 <span id="progressText">0 dari 0 tugas selesai</span>
                 <span>Terus semangat!</span>
             </div>
         </section>
 
-        <!-- DAFTAR TUGAS -->
         <section class="tasks-section">
             <div class="section-heading">
                 <div>
-                    <h3 id="taskHeading">Daftar Tugas</h3>
+                    <h3 id="taskHeading">Daftar Semua Tugas</h3>
                     <p>Catat dan atur semua kegiatanmu.</p>
                 </div>
             </div>
@@ -153,9 +148,7 @@
                 </select>
             </div>
 
-            <div id="taskList" class="task-list">
-                <!-- Tugas ditampilkan melalui JavaScript -->
-            </div>
+            <div id="taskList" class="task-list"></div>
         </section>
 
         <footer>
@@ -165,7 +158,7 @@
     </main>
 </div>
 
-<!-- MODAL TAMBAH TUGAS -->
+<!-- MODAL TUGAS -->
 <div class="modal-overlay" id="taskModal">
     <div class="modal">
         <div class="modal-header">
@@ -173,7 +166,7 @@
                 <h2 id="modalTitle">Tambah Tugas Baru</h2>
                 <p>Lengkapi informasi tugasmu.</p>
             </div>
-            <button class="close-button" id="closeModal">×</button>
+            <button type="button" class="close-button" id="closeModal">×</button>
         </div>
 
         <form id="taskForm">
