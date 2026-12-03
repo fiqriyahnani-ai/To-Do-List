@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Do List - Pengelola Tugas</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div>
+                <h2>TaskFlow</h2>
+                <span>Pengelola Tugas</span>
+            </div>
+        </div>
+
+        <div class="menu-title">MENU UTAMA</div>
+
+        <nav>
+            <a href="#" class="menu active" data-filter="semua">
+                <span>▦</span> Semua Tugas
+            </a>
+            <a href="#" class="menu" data-filter="hari-ini">
+                <span>☀</span> Tugas Hari Ini
+            </a>
+            <a href="#" class="menu" data-filter="akan-datang">
+                <span>▣</span> Akan Datang
+            </a>
+            <a href="#" class="menu" data-filter="selesai">
+                <span>✓</span> Tugas Selesai
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="quote-card">
+                <span>✦</span>
+                <p>"Sedikit demi sedikit, lama-lama menjadi bukit."</p>
+                <small>Tetap semangat hari ini!</small>
+            </div>
+            <div class="profile">
+                <div class="avatar">T</div>
+                <div>
+                    <strong>Pengguna</strong>
+                    <small>Selamat beraktivitas</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="date-label" id="currentDate"></span>
+                <h1>Kelola Tugasmu <span>✨</span></h1>
+                <p>Atur kegiatanmu dan selesaikan satu per satu.</p>
+            </div>
+
+            <button class="add-button" id="openModal">
+                + Tambah Tugas
+            </button>
+        </header>
+
+        <!-- SAPAAN -->
+        <section class="welcome-card">
+            <div>
+                <span class="welcome-tag">HARI YANG PRODUKTIF</span>
+                <h2>Mulai dari satu langkah kecil.</h2>
+                <p>Fokus pada hal yang penting dan jangan lupa istirahat.</p>
+            </div>
+            <div class="welcome-decoration">✦</div>
+        </section>
+
+        <!-- STATISTIK -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon purple">▦</div>
+                <span>Total Tugas</span>
+                <h2 id="totalTasks">0</h2>
+                <small>Semua tugasmu</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <span>Belum Selesai</span>
+                <h2 id="pendingTasks">0</h2>
+                <small>Perlu dikerjakan</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <span>Tugas Selesai</span>
+                <h2 id="completedTasks">0</h2>
+                <small>Berhasil diselesaikan</small>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon pink">⚡</div>
+                <span>Prioritas Tinggi</span>
+                <h2 id="highTasks">0</h2>
+                <small>Perlu diperhatikan</small>
+            </div>
+        </section>
+
+        <!-- PROGRES -->
+        <section class="progress-card">
+            <div class="section-heading">
+                <div>
+                    <h3>Progres Pekerjaan</h3>
+                    <p>Pantau perkembangan tugasmu hari ini.</p>
+                </div>
+                <strong id="progressPercent">0%</strong>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-footer">
+                <span id="progressText">0 dari 0 tugas selesai</span>
+                <span>Terus semangat!</span>
+            </div>
+        </section>
+
+        <!-- DAFTAR TUGAS -->
+        <section class="tasks-section">
+            <div class="section-heading">
+                <div>
+                    <h3 id="taskHeading">Daftar Tugas</h3>
+                    <p>Catat dan atur semua kegiatanmu.</p>
+                </div>
+            </div>
+
+            <div class="task-tools">
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input type="text" id="searchInput" placeholder="Cari tugas...">
+                </div>
+
+                <select id="priorityFilter">
+                    <option value="semua">Semua Prioritas</option>
+                    <option value="tinggi">Prioritas Tinggi</option>
+                    <option value="sedang">Prioritas Sedang</option>
+                    <option value="rendah">Prioritas Rendah</option>
+                </select>
+            </div>
+
+            <div id="taskList" class="task-list">
+                <!-- Tugas ditampilkan melalui JavaScript -->
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2026 TaskFlow. Kelola waktumu, raih tujuanmu.</p>
+        </footer>
+
+    </main>
+</div>
+
+<!-- MODAL TAMBAH TUGAS -->
+<div class="modal-overlay" id="taskModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle">Tambah Tugas Baru</h2>
+                <p>Lengkapi informasi tugasmu.</p>
+            </div>
+            <button class="close-button" id="closeModal">×</button>
+        </div>
+
+        <form id="taskForm">
+            <input type="hidden" id="taskId">
+
+            <label for="taskName">Nama Tugas</label>
+            <input type="text" id="taskName" placeholder="Contoh: Mengerjakan tugas kuliah" required>
+
+            <label for="taskDescription">Keterangan</label>
+            <textarea id="taskDescription" placeholder="Tambahkan keterangan tugas..."></textarea>
+
+            <div class="form-row">
+                <div>
+                    <label for="taskPriority">Prioritas</label>
+                    <select id="taskPriority" required>
+                        <option value="sedang">Sedang</option>
+                        <option value="tinggi">Tinggi</option>
+                        <option value="rendah">Rendah</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="taskDate">Tanggal Tenggat</label>
+                    <input type="date" id="taskDate" required>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-button" id="cancelModal">Batal</button>
+                <button type="submit" class="save-button" id="saveButton">Simpan Tugas</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
