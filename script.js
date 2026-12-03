@@ -1,221 +1,348 @@
 
-// Mengambil elemen HTML
-const formTugas = document.getElementById("formTugas");
-const namaTugas = document.getElementById("namaTugas");
-const deadline = document.getElementById("deadline");
-const prioritas = document.getElementById("prioritas");
+// ===================================
+// TASKFLOW - JAVASCRIPT
+// ===================================
 
-const daftarTugas = document.getElementById("daftarTugas");
-const cariTugas = document.getElementById("cariTugas");
+// MENGAMBIL ELEMEN HTML
+const taskForm = document.getElementById("taskForm");
+const taskName = document.getElementById("taskName");
+const taskDescription = document.getElementById("taskDescription");
+const taskPriority = document.getElementById("taskPriority");
+const taskDate = document.getElementById("taskDate");
+const taskId = document.getElementById("taskId");
 
-const totalTugas = document.getElementById("totalTugas");
-const belumSelesai = document.getElementById("belumSelesai");
-const selesai = document.getElementById("selesai");
+const taskList = document.getElementById("taskList");
+const taskModal = document.getElementById("taskModal");
 
-// Mengambil data dari Local Storage
-let tugas = JSON.parse(localStorage.getItem("dailyplan")) || [];
+const openModal = document.getElementById("openModal");
+const closeModal = document.getElementById("closeModal");
+const cancelModal = document.getElementById("cancelModal");
 
-let filterAktif = "Semua";
-let kataPencarian = "";
+const searchInput = document.getElementById("searchInput");
+const priorityFilter = document.getElementById("priorityFilter");
 
-// Menyimpan data
-function simpanData() {
-    localStorage.setItem("dailyplan", JSON.stringify(tugas));
+const totalTasks = document.getElementById("totalTasks");
+const pendingTasks = document.getElementById("pendingTasks");
+const completedTasks = document.getElementById("completedTasks");
+const highTasks = document.getElementById("highTasks");
+
+const heading = document.getElementById("taskHeading");
+const sidebarNav = document.getElementById("mainNav");
+
+// DATA TUGAS DARI LOCAL STORAGE
+let tasks = [];
+
+try {
+    tasks = JSON.parse(localStorage.getItem("taskflow")) || [];
+    if (!Array.isArray(tasks)) tasks = [];
+} catch (error) {
+    tasks = [];
 }
 
-// Menampilkan tugas
-function tampilkanTugas() {
-    daftarTugas.innerHTML = "";
+let activeFilter = "semua";
 
-    let jumlahBelum = tugas.filter(item => !item.selesai).length;
-    let jumlahSelesai = tugas.filter(item => item.selesai).length;
+// MENYIMPAN DATA
+function saveTasks() {
+    localStorage.setItem("taskflow", JSON.stringify(tasks));
+}
 
-    totalTugas.textContent = tugas.length;
-    belumSelesai.textContent = jumlahBelum;
-    selesai.textContent = jumlahSelesai;
+// FORMAT TANGGAL LOKAL
+function getTodayString() {
+    const today = new Date();
 
-    let dataTampil = tugas.filter(item => {
-        let cocokFilter =
-            filterAktif === "Semua" ||
-            (filterAktif === "Selesai" && item.selesai) ||
-            (filterAktif === "Belum" && !item.selesai);
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
 
-        let cocokCari = item.nama.toLowerCase()
-            .includes(kataPencarian.toLowerCase());
+    return `${year}-${month}-${day}`;
+}
 
-        return cocokFilter && cocokCari;
-    });
+// MEMBUKA MODAL
+function showModal() {
+    taskForm.reset();
+    taskId.value = "";
 
-    if (dataTampil.length === 0) {
-        daftarTugas.innerHTML =
-            '<p class="empty">Tidak ada tugas yang ditemukan.</p>';
-        return;
+    document.getElementById("modalTitle").textContent = "Tambah Tugas Baru";
+    document.getElementById("saveButton").textContent = "Simpan Tugas";
+
+    taskModal.classList.add("show");
+    taskName.focus();
+}
+
+// MENUTUP MODAL
+function hideModal() {
+    taskModal.classList.remove("show");
+    taskForm.reset();
+    taskId.value = "";
+}
+
+openModal.addEventListener("click", showModal);
+closeModal.addEventListener("click", hideModal);
+cancelModal.addEventListener("click", hideModal);
+
+// KLIK DI LUAR MODAL
+taskModal.addEventListener("click", function(event) {
+    if (event.target === taskModal) {
+        hideModal();
     }
+});
 
-    dataTampil.forEach(item => {
-        const index = tugas.indexOf(item);
+// TOMBOL ESC
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape" && taskModal.classList.contains("show")) {
+        hideModal();
+    }
+});
 
-        const div = document.createElement("div");
-        div.className = "task-item";
-
-        if (item.selesai) {
-            div.classList.add("completed");
-        }
-
-        const info = document.createElement("div");
-        info.className = "task-info";
-
-        const judul = document.createElement("h3");
-        judul.textContent = item.nama;
-
-        const tanggal = document.createElement("p");
-        tanggal.textContent = "Deadline: " + item.deadline;
-
-        const label = document.createElement("span");
-        label.className = "priority " + item.prioritas;
-        label.textContent = "Prioritas " + item.prioritas;
-
-        info.appendChild(judul);
-        info.appendChild(tanggal);
-        info.appendChild(label);
-
-        const actions = document.createElement("div");
-        actions.className = "task-actions";
-
-        const tombolSelesai = document.createElement("button");
-        tombolSelesai.className = "complete-btn";
-        tombolSelesai.textContent = item.selesai
-            ? "Batalkan"
-            : "Selesai";
-
-        tombolSelesai.addEventListener("click", () => {
-            tugas[index].selesai = !tugas[index].selesai;
-            simpanData();
-            tampilkanTugas();
-        });
-
-        const tombolEdit = document.createElement("button");
-        tombolEdit.className = "edit-btn";
-        tombolEdit.textContent = "Edit";
-
-        tombolEdit.addEventListener("click", () => {
-            editTugas(index);
-        });
-
-        const tombolHapus = document.createElement("button");
-        tombolHapus.className = "delete-btn";
-        tombolHapus.textContent = "Hapus";
-
-        tombolHapus.addEventListener("click", () => {
-            hapusTugas(index);
-        });
-
-        actions.appendChild(tombolSelesai);
-        actions.appendChild(tombolEdit);
-        actions.appendChild(tombolHapus);
-
-        div.appendChild(info);
-        div.appendChild(actions);
-
-        daftarTugas.appendChild(div);
-    });
-}
-
-// Menambahkan tugas
-formTugas.addEventListener("submit", function(event) {
+// TAMBAH DAN EDIT TUGAS
+taskForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const nama = namaTugas.value.trim();
+    const name = taskName.value.trim();
+    const description = taskDescription.value.trim();
+    const priority = taskPriority.value;
+    const date = taskDate.value;
 
-    if (!nama || !deadline.value) {
-        alert("Lengkapi semua data tugas!");
+    if (!name || !date) {
+        alert("Nama tugas dan tanggal tenggat harus diisi!");
         return;
     }
 
-    const dataBaru = {
-        nama: nama,
-        deadline: deadline.value,
-        prioritas: prioritas.value,
-        selesai: false
-    };
+    if (taskId.value !== "") {
+        const index = Number(taskId.value);
 
-    tugas.push(dataBaru);
+        if (!tasks[index]) return;
 
-    simpanData();
-    tampilkanTugas();
+        tasks[index] = {
+            ...tasks[index],
+            name,
+            description,
+            priority,
+            date
+        };
 
-    formTugas.reset();
-
-    alert("Tugas berhasil ditambahkan!");
-});
-
-// Mengedit tugas
-function editTugas(index) {
-    const namaBaru = prompt(
-        "Masukkan nama tugas baru:",
-        tugas[index].nama
-    );
-
-    if (namaBaru === null) return;
-
-    if (namaBaru.trim() === "") {
-        alert("Nama tugas tidak boleh kosong!");
-        return;
-    }
-
-    const deadlineBaru = prompt(
-        "Masukkan deadline baru (YYYY-MM-DD):",
-        tugas[index].deadline
-    );
-
-    if (deadlineBaru === null) return;
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(deadlineBaru) ||
-        Number.isNaN(Date.parse(deadlineBaru))) {
-        alert("Format tanggal harus YYYY-MM-DD!");
-        return;
-    }
-
-    tugas[index].nama = namaBaru.trim();
-    tugas[index].deadline = deadlineBaru;
-
-    simpanData();
-    tampilkanTugas();
-}
-
-// Menghapus tugas
-function hapusTugas(index) {
-    const konfirmasi = confirm(
-        "Apakah kamu yakin ingin menghapus tugas ini?"
-    );
-
-    if (konfirmasi) {
-        tugas.splice(index, 1);
-
-        simpanData();
-        tampilkanTugas();
-    }
-}
-
-// Pencarian tugas
-cariTugas.addEventListener("input", function() {
-    kataPencarian = this.value;
-    tampilkanTugas();
-});
-
-// Filter tugas
-document.querySelectorAll(".filter-btn").forEach(button => {
-    button.addEventListener("click", function() {
-        document.querySelectorAll(".filter-btn").forEach(btn => {
-            btn.classList.remove("active");
+        alert("Tugas berhasil diperbarui!");
+    } else {
+        tasks.push({
+            id: Date.now(),
+            name,
+            description,
+            priority,
+            date,
+            completed: false
         });
 
-        this.classList.add("active");
-        filterAktif = this.dataset.filter;
+        alert("Tugas berhasil ditambahkan!");
+    }
 
-        tampilkanTugas();
-    });
+    saveTasks();
+    renderTasks();
+    hideModal();
 });
 
-// Menampilkan data pertama kali
-tampilkanTugas();
+// MEMBUAT TEKS AMAN
+function escapeHTML(text) {
+    return String(text ?? "").replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+// MEMPERBARUI STATISTIK
+function updateStatistics() {
+    const total = tasks.length;
+    const completed = tasks.filter(task => task.completed).length;
+    const pending = total - completed;
+
+    const high = tasks.filter(task =>
+        task.priority === "tinggi" && !task.completed
+    ).length;
+
+    totalTasks.textContent = total;
+    pendingTasks.textContent = pending;
+    completedTasks.textContent = completed;
+    highTasks.textContent = high;
+
+    const percent = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
+
+    document.getElementById("progressPercent").textContent = percent + "%";
+    document.getElementById("progressFill").style.width = percent + "%";
+
+    document.getElementById("progressText").textContent =
+        `${completed} dari ${total} tugas selesai`;
+}
+
+// MENAMPILKAN TUGAS
+function renderTasks() {
+    updateStatistics();
+
+    const keyword = searchInput.value.toLowerCase().trim();
+    const selectedPriority = priorityFilter.value;
+    const todayString = getTodayString();
+
+    const filteredTasks = tasks.filter(task => {
+        const matchSearch =
+            String(task.name || "").toLowerCase().includes(keyword);
+
+        const matchPriority =
+            selectedPriority === "semua" ||
+            task.priority === selectedPriority;
+
+        let matchFilter = true;
+
+        if (activeFilter === "hari-ini") {
+            matchFilter = task.date === todayString && !task.completed;
+        } else if (activeFilter === "akan-datang") {
+            matchFilter = task.date > todayString && !task.completed;
+        } else if (activeFilter === "selesai") {
+            matchFilter = task.completed;
+        }
+
+        return matchSearch && matchPriority && matchFilter;
+    });
+
+    taskList.innerHTML = "";
+
+    if (filteredTasks.length === 0) {
+        taskList.innerHTML = `
+            <div class="empty">
+                Belum ada tugas yang ditemukan.
+            </div>
+        `;
+        return;
+    }
+
+    filteredTasks.forEach(task => {
+        const index = tasks.indexOf(task);
+
+        const card = document.createElement("div");
+        card.className = "task-item";
+
+        if (task.completed) {
+            card.classList.add("completed");
+        }
+
+        card.innerHTML = `
+            <div class="task-info">
+                <h3>${escapeHTML(task.name)}</h3>
+                <p>${escapeHTML(task.description || "Tidak ada keterangan")}</p>
+                <p>Tenggat: ${escapeHTML(task.date)}</p>
+                <span class="priority ${escapeHTML(task.priority)}">
+                    Prioritas ${escapeHTML(task.priority)}
+                </span>
+            </div>
+
+            <div class="task-actions">
+                <button type="button" data-action="complete">
+                    ${task.completed ? "Batalkan" : "Selesai"}
+                </button>
+                <button type="button" data-action="edit">Edit</button>
+                <button type="button" data-action="delete">Hapus</button>
+            </div>
+        `;
+
+        // TANDAI SELESAI
+        card.querySelector('[data-action="complete"]').addEventListener("click", function() {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        });
+
+        // EDIT
+        card.querySelector('[data-action="edit"]').addEventListener("click", function() {
+            editTask(index);
+        });
+
+        // HAPUS
+        card.querySelector('[data-action="delete"]').addEventListener("click", function() {
+            deleteTask(index);
+        });
+
+        taskList.appendChild(card);
+    });
+}
+
+// EDIT TUGAS
+function editTask(index) {
+    const task = tasks[index];
+
+    if (!task) return;
+
+    taskId.value = index;
+    taskName.value = task.name;
+    taskDescription.value = task.description || "";
+    taskPriority.value = task.priority;
+    taskDate.value = task.date;
+
+    document.getElementById("modalTitle").textContent = "Edit Tugas";
+    document.getElementById("saveButton").textContent = "Simpan Perubahan";
+
+    taskModal.classList.add("show");
+}
+
+// HAPUS TUGAS
+function deleteTask(index) {
+    if (confirm("Apakah kamu yakin ingin menghapus tugas ini?")) {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+    }
+}
+
+// FILTER MENU SIDEBAR
+sidebarNav.addEventListener("click", function(event) {
+    const menu = event.target.closest("a.menu");
+
+    if (!menu || !sidebarNav.contains(menu)) return;
+
+    event.preventDefault();
+
+    // GANTI MENU AKTIF
+    sidebarNav.querySelectorAll(".menu").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    menu.classList.add("active");
+
+    // AMBIL FILTER
+    activeFilter = menu.dataset.filter;
+
+    // GANTI JUDUL
+    const judulMenu = {
+        "semua": "Daftar Semua Tugas",
+        "hari-ini": "Tugas Hari Ini",
+        "akan-datang": "Tugas Akan Datang",
+        "selesai": "Tugas Selesai"
+    };
+
+    heading.textContent = judulMenu[activeFilter];
+
+    // TAMPILKAN TUGAS
+    renderTasks();
+});
+
+// PENCARIAN
+searchInput.addEventListener("input", renderTasks);
+
+// FILTER PRIORITAS
+priorityFilter.addEventListener("change", renderTasks);
+
+// MENAMPILKAN TANGGAL
+const currentDate = document.getElementById("currentDate");
+
+currentDate.textContent = new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+});
+
+// MENAMPILKAN DATA SAAT WEBSITE DIBUKA
+renderTasks();
